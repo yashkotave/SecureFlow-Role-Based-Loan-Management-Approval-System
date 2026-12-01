@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from 'react'
+import { forwardRef, type InputHTMLAttributes } from 'react'
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string
@@ -6,18 +6,22 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string
 }
 
-export function Input({ label, error, hint, id, className = '', ...props }: InputProps) {
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  { label, error, hint, id, className = '', ...props },
+  ref,
+) {
   const inputId = id ?? props.name
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <label htmlFor={inputId} className="block text-sm font-medium text-ink">
         {label}
       </label>
       <input
+        ref={ref}
         id={inputId}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
-        className={`min-h-12 w-full rounded-xl border bg-white px-3.5 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:border-forest focus:ring-4 focus:ring-forest/10 ${error ? 'border-rose-400' : 'border-line'} ${className}`}
+        className={`min-h-12 w-full rounded-lg border bg-white px-4 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:border-accent focus:ring-4 focus:ring-accent/10 ${error ? 'border-rose-400' : 'border-line'} ${className}`}
         {...props}
       />
       {error && (
@@ -32,4 +36,4 @@ export function Input({ label, error, hint, id, className = '', ...props }: Inpu
       )}
     </div>
   )
-}
+})

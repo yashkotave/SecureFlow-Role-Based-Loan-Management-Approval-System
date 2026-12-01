@@ -34,10 +34,10 @@ function StatusPage({
   return (
     <main className="grid min-h-screen place-items-center bg-paper px-5 py-12">
       <section className="max-w-md text-center">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-mint/60 text-forest">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-xl bg-accent-soft text-accent">
           <ShieldAlert size={25} />
         </span>
-        <p className="mt-6 text-xs font-bold uppercase tracking-[.2em] text-forest">
+        <p className="mt-6 text-xs font-bold uppercase tracking-[.2em] text-accent">
           {code} · SecureFlow
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink">{title}</h1>

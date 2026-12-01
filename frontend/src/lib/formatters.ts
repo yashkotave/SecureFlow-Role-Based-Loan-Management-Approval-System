@@ -1,13 +1,21 @@
-const currencyFormatter = new Intl.NumberFormat('en-US', {
+const currencyFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'INR',
   maximumFractionDigits: 2,
 })
 
-const dateFormatter = new Intl.DateTimeFormat('en-US', {
+const dateFormatter = new Intl.DateTimeFormat('en-IN', {
   month: 'short',
   day: 'numeric',
   year: 'numeric',
+})
+
+const dateTimeFormatter = new Intl.DateTimeFormat('en-IN', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
 })
 
 export function formatCurrency(amount: number): string {
@@ -16,4 +24,8 @@ export function formatCurrency(amount: number): string {
 
 export function formatDate(value: string): string {
   return dateFormatter.format(new Date(value))
+}
+
+export function formatDateTime(value: string): string {
+  return dateTimeFormatter.format(new Date(value))
 }

@@ -25,7 +25,7 @@ The app is served at `http://localhost:5173`. The backend must allow this origin
 | `npm run lint`         | Run ESLint                                  |
 | `npm run format`       | Format project files with Prettier          |
 | `npm run format:check` | Check formatting without modifying files    |
-| `npm test`             | Run frontend tests                          |
+| `npm test`             | Run Vitest and React Testing Library tests  |
 
 ## Structure
 
@@ -39,3 +39,5 @@ The app is served at `http://localhost:5173`. The backend must allow this origin
 - `src/lib` — error parsing, token persistence, constants, and formatters
 
 Authentication tokens are held in memory and `sessionStorage`. On reload, the app calls `GET /api/auth/me` before rendering protected routes. Public registration creates customer accounts only; administrator accounts are provisioned by the backend.
+
+The customer overview and loan list use the backend’s paginated endpoint to load the customer’s pages. Admin application status filters use server pagination; applicant search and sorting apply to the currently loaded page.

@@ -46,6 +46,43 @@ mvn spring-boot:run
 
 The API listens on `http://localhost:8080` by default. The React development server at `http://localhost:5173` is allowed by default; set `APP_CORS_ALLOWED_ORIGINS` to configure another origin.
 
+## Running the full stack
+
+### Local development
+
+Start MySQL with Docker Compose:
+
+```bash
+docker compose up -d mysql
+```
+
+In one terminal, run the backend:
+
+```bash
+mvn spring-boot:run
+```
+
+In another terminal, run the frontend:
+
+```bash
+cd frontend
+cp .env.example .env.local
+npm ci
+npm run dev
+```
+
+The frontend is available at `http://localhost:5173` and calls the backend at `http://localhost:8080` by default. Set `VITE_API_URL` in `frontend/.env.local` if the backend is hosted elsewhere.
+
+### Run the complete stack with Docker Compose
+
+Docker Compose starts MySQL by default. To additionally build and start the backend and production frontend:
+
+```bash
+docker compose --profile fullstack up --build
+```
+
+The application is served at `http://localhost:5173` and the API at `http://localhost:8080`. Compose reads `DB_PASSWORD`, `JWT_SECRET`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `APP_CORS_ALLOWED_ORIGINS`, and `VITE_API_URL` from the shell or a root `.env` file. Defaults are intended only for local development. The frontend’s `VITE_API_URL` is embedded during the image build.
+
 ## Authentication and access
 
 Registration and login return a JWT. Send it on authenticated requests:

@@ -16,10 +16,12 @@ export function Table<Row>({ columns, rows, getRowKey }: TableProps<Row>) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-line bg-white">
       <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+        <caption className="sr-only">Application results</caption>
         <thead className="bg-paper text-xs uppercase tracking-wide text-muted">
           <tr>
             {columns.map((column) => (
               <th
+                scope="col"
                 className={`px-5 py-4 font-semibold ${column.className ?? ''}`}
                 key={column.header}
               >

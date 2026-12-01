@@ -3,11 +3,13 @@ import { AppShell } from '@/components/layout/AppShell'
 import { useAuth } from '@/features/auth/AuthContext'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
+import { AdminApplicationsPage, AdminDashboardPage } from '@/features/loans/AdminPages'
 import {
-  AdminDashboard,
-  CustomerDashboard,
-  LoansPlaceholder,
-} from '@/features/loans/DashboardPages'
+  ApplyForLoanPage,
+  CustomerLoanDetailPage,
+  CustomerLoansPage,
+  CustomerOverviewPage,
+} from '@/features/loans/CustomerPages'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
 import { PublicRoute } from '@/routes/PublicRoute'
 import { RoleRoute } from '@/routes/RoleRoute'
@@ -29,7 +31,7 @@ export function AppRouter() {
             path="/app"
             element={
               <AppShell>
-                <CustomerDashboard />
+                <CustomerOverviewPage />
               </AppShell>
             }
           />
@@ -37,7 +39,23 @@ export function AppRouter() {
             path="/app/loans"
             element={
               <AppShell>
-                <LoansPlaceholder />
+                <CustomerLoansPage />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/app/loans/:loanId"
+            element={
+              <AppShell>
+                <CustomerLoanDetailPage />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/app/apply"
+            element={
+              <AppShell>
+                <ApplyForLoanPage />
               </AppShell>
             }
           />
@@ -47,7 +65,15 @@ export function AppRouter() {
             path="/admin"
             element={
               <AppShell>
-                <AdminDashboard />
+                <AdminDashboardPage />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/admin/applications"
+            element={
+              <AppShell>
+                <AdminApplicationsPage />
               </AppShell>
             }
           />

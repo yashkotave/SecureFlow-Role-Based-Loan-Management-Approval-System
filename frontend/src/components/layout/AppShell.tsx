@@ -19,7 +19,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Topbar onMenuClick={() => setMobileOpen(true)} />
           <main className="flex-1 p-5 sm:p-8">{children}</main>
           <footer className="border-t border-line px-5 py-4 text-xs text-muted sm:px-8">
-            SecureFlow · A clearer path to what’s next.
+            SecureFlow · Loan management and approval
           </footer>
         </div>
       </div>
@@ -29,7 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           onClick={() => setMobileOpen(false)}
         >
           <aside
-            className="flex h-full w-[min(19rem,85vw)] flex-col bg-white p-5 shadow-soft"
+            className="flex h-full w-[min(19rem,85vw)] flex-col border-r border-line bg-white p-5"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mb-6 flex items-center justify-between">
@@ -52,12 +52,30 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Overview
               </NavLink>
               {role === 'CUSTOMER' && (
+                <>
+                  <NavLink
+                    to="/app/loans"
+                    onClick={() => setMobileOpen(false)}
+                    className="block rounded-lg px-4 py-3 text-sm font-medium text-muted hover:bg-paper"
+                  >
+                    My loans
+                  </NavLink>
+                  <NavLink
+                    to="/app/apply"
+                    onClick={() => setMobileOpen(false)}
+                    className="block rounded-lg px-4 py-3 text-sm font-medium text-muted hover:bg-paper"
+                  >
+                    Apply for a loan
+                  </NavLink>
+                </>
+              )}
+              {role === 'ADMIN' && (
                 <NavLink
-                  to="/app/loans"
+                  to="/admin/applications"
                   onClick={() => setMobileOpen(false)}
-                  className="block rounded-xl px-4 py-3 text-sm font-medium text-muted hover:bg-paper"
+                  className="block rounded-lg px-4 py-3 text-sm font-medium text-muted hover:bg-paper"
                 >
-                  My loans
+                  All applications
                 </NavLink>
               )}
             </nav>

@@ -38,7 +38,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout
-      eyebrow="Welcome back"
+      eyebrow="Sign in"
       title="Sign in to SecureFlow"
       description="Pick up right where you left off. Your loan journey is waiting."
     >
@@ -73,7 +73,7 @@ export function LoginPage() {
       </form>
       <p className="mt-7 text-center text-sm text-muted">
         New to SecureFlow?{' '}
-        <Link className="font-semibold text-forest hover:underline" to="/register">
+        <Link className="font-semibold text-accent hover:underline" to="/register">
           Create an account
         </Link>
       </p>

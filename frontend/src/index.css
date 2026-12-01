@@ -1,3 +1,12 @@
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/inter/latin-ext-400.css';
+@import '@fontsource/inter/latin-ext-500.css';
+@import '@fontsource/inter/latin-ext-600.css';
+@import '@fontsource/inter/latin-ext-700.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -11,8 +20,8 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: #101b26;
-  background: #f6f8f6;
+  color: #172033;
+  background: #f5f7fa;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -38,10 +47,10 @@ select {
 }
 
 ::selection {
-  color: #173e35;
-  background: #c9f27a;
+  color: #ffffff;
+  background: #263d78;
 }
 
 :focus-visible {
-  outline-color: #173e35;
+  outline-color: #263d78;
 }

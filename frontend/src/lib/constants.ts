@@ -6,4 +6,3 @@ export const ROLE_HOME: Record<Role, string> = {
 }
 
 export const APP_NAME = 'SecureFlow'
-export const APP_DESCRIPTION = 'Loans made clearer.'

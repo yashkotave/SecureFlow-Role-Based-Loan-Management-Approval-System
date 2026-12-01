@@ -39,7 +39,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastMessage; onDismiss: (id: 
   return (
     <div
       role="status"
-      className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 shadow-soft"
+      className="flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3"
     >
       <Icon className={`h-5 w-5 shrink-0 ${color}`} aria-hidden="true" />
       <p className="flex-1 text-sm font-medium text-ink">{toast.message}</p>
@@ -69,7 +69,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="fixed right-4 top-4 z-[70] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2">
+      <div
+        aria-live="polite"
+        aria-relevant="additions text"
+        className="fixed right-4 top-4 z-[70] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2"
+      >
         {toasts.map((toast) => (
           <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />
         ))}

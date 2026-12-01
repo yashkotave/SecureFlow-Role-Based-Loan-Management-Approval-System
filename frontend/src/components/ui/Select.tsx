@@ -14,14 +14,14 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 export function Select({ label, options, error, id, className = '', ...props }: SelectProps) {
   const selectId = id ?? props.name
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <label htmlFor={selectId} className="block text-sm font-medium text-ink">
         {label}
       </label>
       <select
         id={selectId}
         aria-invalid={Boolean(error)}
-        className={`min-h-12 w-full rounded-xl border bg-white px-3.5 text-sm text-ink outline-none transition focus:border-forest focus:ring-4 focus:ring-forest/10 ${error ? 'border-rose-400' : 'border-line'} ${className}`}
+        className={`min-h-12 w-full rounded-lg border bg-white px-4 text-sm text-ink outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10 ${error ? 'border-rose-400' : 'border-line'} ${className}`}
         {...props}
       >
         {options.map((option) => (
