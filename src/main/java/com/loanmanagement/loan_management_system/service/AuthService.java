@@ -3,9 +3,11 @@ package com.loanmanagement.loan_management_system.service;
 import com.loanmanagement.loan_management_system.dto.AuthResponse;
 import com.loanmanagement.loan_management_system.dto.LoginRequest;
 import com.loanmanagement.loan_management_system.dto.RegisterRequest;
+import com.loanmanagement.loan_management_system.dto.UserProfileResponse;
 import com.loanmanagement.loan_management_system.entity.Role;
 import com.loanmanagement.loan_management_system.entity.User;
 import com.loanmanagement.loan_management_system.exception.DuplicateResourceException;
+import com.loanmanagement.loan_management_system.exception.ResourceNotFoundException;
 import com.loanmanagement.loan_management_system.repository.UserRepository;
 import com.loanmanagement.loan_management_system.security.JwtService;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +35,7 @@ public class AuthService {
                 .fullName(request.getFullName())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(request.getRole() != null ? request.getRole() : Role.CUSTOMER)
+                .role(Role.CUSTOMER)
                 .build();
 
         userRepository.save(user);
@@ -42,6 +44,16 @@ public class AuthService {
 
         return AuthResponse.builder()
                 .token(token)
+                .fullName(user.getFullName())
+                .email(user.getEmail())
+                .role(user.getRole())
+                .build();
+    }
+
+    public UserProfileResponse getCurrentUser(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        return UserProfileResponse.builder()
                 .fullName(user.getFullName())
                 .email(user.getEmail())
                 .role(user.getRole())

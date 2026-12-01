@@ -1,144 +1,118 @@
-# Loan Management System
+# SecureFlow – Role-Based Loan Management & Approval System
 
-A RESTful backend for managing loan applications, built with Spring Boot. Supports customer self-service loan applications and admin-driven approval workflows, secured with JWT-based authentication and role-based authorization.
+SecureFlow is a REST API for customer loan applications and role-based loan review. Customers can apply for and track their own loans; administrators can review applications, record decisions, and view portfolio statistics. The API uses Spring Security, JWT authentication, and structured validation errors.
 
 ## Tech Stack
 
-- **Java 17**
-- **Spring Boot 3.3.4**
-- **Spring Web** — REST API layer
-- **Spring Data JPA / Hibernate** — ORM
-- **MySQL** — persistence
-- **Spring Security** — authentication & authorization
-- **JWT (jjwt 0.12.6)** — stateless token-based auth
-- **Lombok** — boilerplate reduction
-- **Maven** — build tool
-
-## Features
-
-- User registration and login with JWT issuance
-- Role-based access control (`ADMIN`, `CUSTOMER`)
-- Customers can apply for loans, view their own loans, and check status
-- Admins can view all loan applications and approve/reject pending ones
-- Centralized validation and structured error responses
-- Password hashing via BCrypt
+- Java (the Maven build currently targets Java 21)
+- Spring Boot 3.5.7
+- Spring Web, Spring Data JPA, Spring Security, and Bean Validation
+- MySQL 8+
+- JWT with jjwt 0.13.0
+- Maven
 
 ## Prerequisites
 
-- JDK 17+
-- Maven 3.8+
-- MySQL 8+ running locally (or accessible via network)
+- JDK 21+
+- Maven 3.8+ (or use the included Maven wrapper)
+- MySQL 8+ locally or on a reachable host
 
-## Setup
+## Configuration and startup
 
-### 1. Clone and configure the database
+The application configuration is in `src/main/resources/application.yaml`. Environment variables can override these local development defaults:
 
-Create a MySQL database, or let the app auto-create it (see `application.properties` — `createDatabaseIfNotExist=true` is already set for the default config).
+| Environment variable | Purpose | Local default |
+|---|---|---|
+| `DB_PASSWORD` | MySQL root password used by the app and Docker Compose | `changeme` |
+| `JWT_SECRET` | Key used to sign JWTs; use a private, random secret for every deployed environment | `dev-only-change-this-jwt-secret-before-deployment` |
+| `SEED_ADMIN_EMAIL` | Email address for the initial admin account | `admin@secureflow.local` |
+| `SEED_ADMIN_PASSWORD` | Password for the initial admin account (minimum 8 characters) | `dev-admin-password` |
+| `APP_CORS_ALLOWED_ORIGINS` | Comma-separated allowed browser origins | `http://localhost:5173` |
 
-### 2. Configure `application.properties`
+Defaults are for local development only. Set private production values through the deployment environment or secret manager; do not commit real credentials or signing keys. The seed admin is created only when the database has no admin account. If the configured seed email belongs to a non-admin account, startup fails explicitly rather than changing that account's role.
 
-Located at `src/main/resources/application.properties`. Update the following before running:
+Create a MySQL database or allow the configured JDBC URL to create it. To start the local MySQL container:
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/loan_management_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
-spring.datasource.username=root
-spring.datasource.password=changeme
-
-jwt.secret=replace-this-with-a-long-random-base64-secret-before-running
-jwt.expiration-ms=86400000
+```bash
+docker compose up -d mysql
 ```
 
-> **Important:** `jwt.secret` must be a long, random string (32+ characters) for HS256 signing to work. Generate one securely and never commit real secrets to version control — in production, load it from an environment variable instead.
-
-### 3. Build and run
+Then build and run the API:
 
 ```bash
 mvn clean install
 mvn spring-boot:run
 ```
 
-The application starts on `http://localhost:8080` by default.
+The API listens on `http://localhost:8080` by default. The React development server at `http://localhost:5173` is allowed by default; set `APP_CORS_ALLOWED_ORIGINS` to configure another origin.
 
-## Project Structure
+## Authentication and access
 
-```
-src/main/java/com/loanmgmt/loanmanagementsystem/
-├── entity/         # JPA entities: User, Loan, Role, LoanStatus
-├── repository/     # Spring Data JPA repositories
-├── security/       # JWT service, filter, UserDetailsService
-├── config/         # Spring Security configuration
-├── service/        # Business logic: AuthService, LoanService
-├── controller/     # REST controllers
-├── dto/            # Request/response payloads
-└── exception/      # Custom exceptions + global exception handler
-```
+Registration and login return a JWT. Send it on authenticated requests:
 
-## Authentication
-
-All endpoints except `/api/auth/**` require a valid JWT in the `Authorization` header:
-
-```
+```http
 Authorization: Bearer <token>
 ```
 
-Tokens are issued on successful registration or login and expire after the duration set in `jwt.expiration-ms` (default: 24 hours).
+| Path | Access |
+|---|---|
+| `/api/auth/register`, `/api/auth/login` | Public |
+| `/api/auth/me` | Authenticated |
+| `/api/customer/**` | `CUSTOMER` |
+| `/api/admin/**` | `ADMIN` |
 
-## Roles & Access
+Public registration always creates a `CUSTOMER`. The optional `role` request property is ignored; the initial admin account is provisioned only from `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`.
 
-| Path prefix        | Required role |
-|---------------------|----------------|
-| `/api/auth/**`       | None (public) |
-| `/api/customer/**`   | `CUSTOMER`    |
-| `/api/admin/**`      | `ADMIN`       |
-
-Role is set at registration via the optional `role` field (defaults to `CUSTOMER` if omitted).
-
-## API Endpoints
+## API endpoints
 
 ### Auth
 
-| Method | Endpoint | Access | Description |
-|--------|----------|--------|--------------|
-| POST | `/api/auth/register` | Public | Register a new user, returns a JWT |
-| POST | `/api/auth/login` | Public | Authenticate, returns a JWT |
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register a customer |
+| POST | `/api/auth/login` | Authenticate and receive a JWT |
+| GET | `/api/auth/me` | Return the authenticated user's `fullName`, `email`, and `role` |
 
-**Register — request body**
+Registration request:
+
 ```json
 {
   "fullName": "Jane Doe",
   "email": "jane@example.com",
-  "password": "secret123",
-  "role": "CUSTOMER"
+  "password": "secure-password"
 }
 ```
 
-**Login — request body**
+Login request:
+
 ```json
 {
   "email": "jane@example.com",
-  "password": "secret123"
+  "password": "secure-password"
 }
 ```
 
-**Auth response**
+Auth response:
+
 ```json
 {
-  "token": "eyJhbGciOiJIUzI1NiJ9...",
+  "token": "<jwt>",
   "fullName": "Jane Doe",
   "email": "jane@example.com",
   "role": "CUSTOMER"
 }
 ```
 
-### Customer (requires `CUSTOMER` role)
+### Customer
 
 | Method | Endpoint | Description |
-|--------|----------|--------------|
-| POST | `/api/customer/loans` | Apply for a new loan |
-| GET | `/api/customer/loans` | View all of your own loans |
-| GET | `/api/customer/loans/{loanId}` | View a specific loan you applied for |
+|---|---|---|
+| POST | `/api/customer/loans` | Apply for a loan |
+| GET | `/api/customer/loans` | View your loans (paginated) |
+| GET | `/api/customer/loans/{loanId}` | View one of your loans |
 
-**Apply for a loan — request body**
+Apply request:
+
 ```json
 {
   "amount": 5000.00,
@@ -146,78 +120,70 @@ Role is set at registration via the optional `role` field (defaults to `CUSTOMER
 }
 ```
 
-### Admin (requires `ADMIN` role)
+Loan amount must be greater than zero and at most 1,000,000. Purpose must contain 5–255 characters.
+
+### Admin
 
 | Method | Endpoint | Description |
-|--------|----------|--------------|
-| GET | `/api/admin/loans` | View all loan applications from every customer |
+|---|---|---|
+| GET | `/api/admin/loans` | View all applications, optionally filter by status |
+| GET | `/api/admin/loans/stats` | View loan counts and total approved amount |
 | PUT | `/api/admin/loans/{loanId}/decision` | Approve or reject a pending loan |
 
-**Loan decision — request body**
+Both `GET /api/admin/loans` and `GET /api/customer/loans` accept `page` (zero-based, default `0`) and `size` (default `20`, maximum `100`). Admin loans additionally accepts `status` (`PENDING`, `APPROVED`, or `REJECTED`).
+
+Paginated response shape:
+
+```json
+{
+  "content": [],
+  "page": 0,
+  "size": 20,
+  "totalElements": 0,
+  "totalPages": 0
+}
+```
+
+The stats response contains `total`, `pending`, `approved`, `rejected`, and `totalApprovedAmount`.
+
+Decision request:
+
 ```json
 {
   "status": "APPROVED",
-  "remarks": "Verified income documents, approved."
+  "remarks": "Verified income documents."
 }
 ```
 
-**Loan response (shared shape for customer & admin views)**
-```json
-{
-  "id": 12,
-  "amount": 5000.00,
-  "purpose": "Home renovation",
-  "status": "PENDING",
-  "remarks": null,
-  "appliedAt": "2026-08-09T10:15:30",
-  "updatedAt": "2026-08-09T10:15:30",
-  "applicantName": "Jane Doe",
-  "applicantEmail": "jane@example.com"
-}
-```
+Only pending loans can be decided. A rejection requires non-blank remarks.
 
-## Error Responses
+## Error responses
 
-All errors return a consistent JSON structure:
+Errors use a consistent JSON shape, including authentication and authorization errors:
 
 ```json
 {
-  "timestamp": "2026-08-09T10:15:30",
-  "status": 404,
-  "error": "Not Found",
-  "message": "Loan not found",
-  "path": "/api/customer/loans/99"
+  "timestamp": "2026-12-01T10:00:00",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Validation failed",
+  "path": "/api/customer/loans",
+  "fieldErrors": {
+    "amount": "Amount must be greater than zero"
+  }
 }
 ```
 
-Validation errors additionally include a `fieldErrors` map with per-field messages.
+`fieldErrors` is included when applicable. HTTP 401 indicates missing or invalid authentication; HTTP 403 indicates an authenticated caller lacks permission.
 
-| Status | Meaning |
-|--------|---------|
-| 400 | Bad request / validation failure / invalid loan state transition |
-| 401 | Invalid credentials or missing/expired JWT |
-| 403 | Authenticated but not authorized for this resource |
-| 404 | Resource not found |
-| 409 | Duplicate resource (e.g. email already registered) |
-| 500 | Unexpected server error |
+## Database and tests
 
-## Database Schema
+Hibernate manages the schema with `spring.jpa.hibernate.ddl-auto=update` for development. Use database migrations and a controlled schema strategy in production.
 
-Tables are auto-managed via `spring.jpa.hibernate.ddl-auto=update` for development convenience. For production, disable this and manage schema changes through migrations (e.g. Flyway or Liquibase) instead.
+Run the test suite with:
 
-- **users** — `id`, `full_name`, `email` (unique), `password` (BCrypt hash), `role`, `created_at`
-- **loans** — `id`, `user_id` (FK), `amount`, `purpose`, `status`, `remarks`, `applied_at`, `updated_at`
+```bash
+mvn test
+```
 
-## Testing
-
-Recommended flow when testing manually (e.g. via Postman):
-
-1. `POST /api/auth/register` with `role: "CUSTOMER"` → save the returned token
-2. `POST /api/auth/register` again with `role: "ADMIN"` → save that token separately
-3. As the customer, `POST /api/customer/loans` to apply for a loan
-4. As the customer, `GET /api/customer/loans` to confirm it appears with status `PENDING`
-5. As the admin, `GET /api/admin/loans` to see it across all applicants
-6. As the admin, `PUT /api/admin/loans/{id}/decision` to approve or reject it
-7. As the customer, re-fetch the loan to confirm the status and remarks updated
-8. Try accessing `/api/admin/**` with a customer token to confirm you get `403 Forbidden`
-
+The MockMvc security and loan API tests use an isolated in-memory H2 database and do not require a running MySQL server.

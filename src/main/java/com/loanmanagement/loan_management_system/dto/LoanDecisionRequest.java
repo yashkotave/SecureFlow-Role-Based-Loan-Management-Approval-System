@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+@ValidLoanDecision
 @Getter
 @Setter
 @NoArgsConstructor
@@ -17,5 +18,6 @@ public class LoanDecisionRequest {
     @NotNull(message = "Status is required")
     private LoanStatus status;
 
+    @jakarta.validation.constraints.Size(max = 500, message = "Remarks must not exceed 500 characters")
     private String remarks;
 }

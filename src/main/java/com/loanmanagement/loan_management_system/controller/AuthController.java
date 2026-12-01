@@ -4,11 +4,13 @@ package com.loanmanagement.loan_management_system.controller;
 import com.loanmanagement.loan_management_system.dto.AuthResponse;
 import com.loanmanagement.loan_management_system.dto.LoginRequest;
 import com.loanmanagement.loan_management_system.dto.RegisterRequest;
+import com.loanmanagement.loan_management_system.dto.UserProfileResponse;
 import com.loanmanagement.loan_management_system.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -28,5 +30,10 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         AuthResponse response = authService.login(request);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserProfileResponse> getCurrentUser(Authentication authentication) {
+        return ResponseEntity.ok(authService.getCurrentUser(authentication.getName()));
     }
 }

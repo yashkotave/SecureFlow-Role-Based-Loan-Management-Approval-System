@@ -1,11 +1,11 @@
 spring:
   application:
-    name: loan-management-system
+    name: SecureFlow
 
   datasource:
     url: jdbc:mysql://localhost:3306/loan_management_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
     username: root
-    password: changeme
+    password: ${DB_PASSWORD:changeme}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -21,5 +21,12 @@ server:
   port: 8080
 
 jwt:
-  secret: This-is-a-very-long-secret-key-for-jwt
+  secret: ${JWT_SECRET:dev-only-change-this-jwt-secret-before-deployment}
   expiration-ms: 86400000
+
+app:
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  seed-admin:
+    email: ${SEED_ADMIN_EMAIL:admin@secureflow.local}
+    password: ${SEED_ADMIN_PASSWORD:dev-admin-password}

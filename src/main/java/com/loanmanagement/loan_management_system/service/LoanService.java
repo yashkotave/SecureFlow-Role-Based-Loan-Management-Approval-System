@@ -4,6 +4,8 @@ package com.loanmanagement.loan_management_system.service;
 import com.loanmanagement.loan_management_system.dto.LoanApplyRequest;
 import com.loanmanagement.loan_management_system.dto.LoanDecisionRequest;
 import com.loanmanagement.loan_management_system.dto.LoanResponse;
+import com.loanmanagement.loan_management_system.dto.LoanStatsResponse;
+import com.loanmanagement.loan_management_system.dto.PageResponse;
 import com.loanmanagement.loan_management_system.entity.Loan;
 import com.loanmanagement.loan_management_system.entity.LoanStatus;
 import com.loanmanagement.loan_management_system.entity.User;
@@ -13,9 +15,10 @@ import com.loanmanagement.loan_management_system.exception.UnauthorizedActionExc
 import com.loanmanagement.loan_management_system.repository.LoanRepository;
 import com.loanmanagement.loan_management_system.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -38,12 +41,9 @@ public class LoanService {
         return toResponse(saved);
     }
 
-    public List<LoanResponse> getMyLoans(String userEmail) {
+    public PageResponse<LoanResponse> getMyLoans(String userEmail, int page, int size) {
         User user = getUserByEmail(userEmail);
-        return loanRepository.findByUser(user)
-                .stream()
-                .map(this::toResponse)
-                .toList();
+        return toPageResponse(loanRepository.findByUserId(user.getId(), PageRequest.of(page, size)));
     }
 
     public LoanResponse getMyLoanById(String userEmail, Long loanId) {
@@ -58,11 +58,22 @@ public class LoanService {
         return toResponse(loan);
     }
 
-    public List<LoanResponse> getAllLoans() {
-        return loanRepository.findAll()
-                .stream()
-                .map(this::toResponse)
-                .toList();
+    public PageResponse<LoanResponse> getAllLoans(LoanStatus status, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Loan> loans = status == null
+                ? loanRepository.findAll(pageable)
+                : loanRepository.findByStatus(status, pageable);
+        return toPageResponse(loans);
+    }
+
+    public LoanStatsResponse getLoanStats() {
+        return LoanStatsResponse.builder()
+                .total(loanRepository.count())
+                .pending(loanRepository.countByStatus(LoanStatus.PENDING))
+                .approved(loanRepository.countByStatus(LoanStatus.APPROVED))
+                .rejected(loanRepository.countByStatus(LoanStatus.REJECTED))
+                .totalApprovedAmount(loanRepository.sumAmountByStatus(LoanStatus.APPROVED))
+                .build();
     }
 
     public LoanResponse decideLoan(Long loanId, LoanDecisionRequest request) {
@@ -100,6 +111,16 @@ public class LoanService {
                 .updatedAt(loan.getUpdatedAt())
                 .applicantName(loan.getUser().getFullName())
                 .applicantEmail(loan.getUser().getEmail())
+                .build();
+    }
+
+    private PageResponse<LoanResponse> toPageResponse(Page<Loan> loans) {
+        return PageResponse.<LoanResponse>builder()
+                .content(loans.getContent().stream().map(this::toResponse).toList())
+                .page(loans.getNumber())
+                .size(loans.getSize())
+                .totalElements(loans.getTotalElements())
+                .totalPages(loans.getTotalPages())
                 .build();
     }
 }
